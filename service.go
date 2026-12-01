@@ -5,7 +5,6 @@ import (
 	"encoding/json"
 	"errors"
 	"net/http"
-	"time"
 
 	"github.com/ca-risken/common/pkg/logging"
 	"github.com/ca-risken/core/proto/ai"
@@ -75,12 +74,12 @@ func newGatewayService(ctx context.Context, conf *AppConfig) (*gatewayService, e
 		return nil, err
 	}
 
-	coreConn, err := getGRPCConn(ctx, conf.CoreAddr)
+	coreConn, err := getGRPCConn(conf.CoreAddr)
 	if err != nil {
 		appLogger.Errorf(ctx, "Failed to get grpc connection to core service, err=%+v", err)
 		return nil, err
 	}
-	datasourceConn, err := getGRPCConn(ctx, conf.DataSourceAPISvcAddr)
+	datasourceConn, err := getGRPCConn(conf.DataSourceAPISvcAddr)
 	if err != nil {
 		appLogger.Errorf(ctx, "Failed to get grpc connection to datasource api service, err=%+v", err)
 		return nil, err
@@ -141,10 +140,8 @@ func validateGatewayConfig(conf *AppConfig) error {
 	return nil
 }
 
-func getGRPCConn(ctx context.Context, addr string) (*grpc.ClientConn, error) {
-	ctx, cancel := context.WithTimeout(ctx, time.Second*3)
-	defer cancel()
-	conn, err := grpc.DialContext(ctx, addr,
+func getGRPCConn(addr string) (*grpc.ClientConn, error) {
+	conn, err := grpc.NewClient(addr,
 		grpc.WithUnaryInterceptor(
 			grpcmiddleware.ChainUnaryClient(
 				grpctrace.UnaryClientInterceptor())),
