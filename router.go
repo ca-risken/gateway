@@ -394,7 +394,7 @@ func newRouter(svc *gatewayService) *chi.Mux {
 					r.Post("/delete-azure", svc.deleteAzureAzureHandler)
 					r.Post("/attach-azure-datasource", svc.attachRelAzureDataSourceAzureHandler)
 					r.Post("/detach-azure-datasource", svc.detachRelAzureDataSourceAzureHandler)
-					r.Post("/invoke-scan-azure", svc.invokeScanAllAzureHandler)
+					r.Post("/invoke-scan-azure", svc.invokeScanAzureAzureHandler)
 				})
 			})
 		})
