@@ -408,6 +408,7 @@ func (g *gatewayService) authzProject(u *requestUser, r *http.Request) bool {
 	err := bind(p, r)
 	if err != nil {
 		appLogger.Warnf(ctx, "Failed to bind request, err=%+v", err)
+		return false
 	}
 	if zero.IsZeroVal(p.ProjectID) {
 		return false
@@ -438,6 +439,7 @@ func (g *gatewayService) authzProjectForToken(u *requestUser, r *http.Request) b
 	scope := &requestProject{}
 	if err := bind(scope, r); err != nil {
 		appLogger.Warnf(ctx, "Failed to bind request, err=%+v", err)
+		return false
 	}
 	if u.accessTokenID != 0 && u.accessTokenProjectID != 0 {
 		if scope.ProjectID == 0 || scope.ProjectID != u.accessTokenProjectID {
@@ -539,6 +541,7 @@ func (g *gatewayService) authzOrg(u *requestUser, r *http.Request) bool {
 	err := bind(o, r)
 	if err != nil {
 		appLogger.Warnf(ctx, "Failed to bind request, err=%+v", err)
+		return false
 	}
 	if o.OrganizationID == 0 {
 		return false
@@ -565,6 +568,7 @@ func (g *gatewayService) authzOrgForToken(u *requestUser, r *http.Request) bool 
 	err := bind(o, r)
 	if err != nil {
 		appLogger.Warnf(ctx, "Failed to bind request, err=%+v", err)
+		return false
 	}
 	if o.OrganizationID != 0 && o.OrganizationID != u.orgAccessTokenOrgID {
 		return false

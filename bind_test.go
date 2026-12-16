@@ -6,6 +6,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/google/go-cmp/cmp"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -119,6 +120,45 @@ func TestBindQuery(t *testing.T) {
 			want:  &param{Param1: 0, Param2: "", Param3: 0, Param4: []uint32{0}, Param5: []string{}, Param6: []float32{0}},
 		},
 		{
+			name:  "OK Single mixed-case key",
+			input: "PaRaM1=123",
+			want:  &param{Param1: 123},
+		},
+		{
+			name:  "OK Repeated array key",
+			input: "param4=1&param4=2",
+			want:  &param{Param4: []uint32{1, 2}},
+		},
+		{
+			name:  "OK Repeated scalar key",
+			input: "param1=1&param1=123",
+			want:  &param{Param1: 123},
+		},
+		{
+			name:    "NG Mixed-case duplicate keys",
+			input:   "param1=123&PARAM1=456&param2=aaa",
+			want:    &param{},
+			wantErr: true,
+		},
+		{
+			name:    "NG Mixed-case duplicate keys with same value",
+			input:   "param1=123&PARAM1=123",
+			want:    &param{},
+			wantErr: true,
+		},
+		{
+			name:    "NG Percent-encoded duplicate key",
+			input:   "param1=123&%50ARAM1=456",
+			want:    &param{},
+			wantErr: true,
+		},
+		{
+			name:    "NG Unicode-equivalent duplicate keys",
+			input:   "nest.param10=true&ne%C5%BFt.param10=false",
+			want:    &param{},
+			wantErr: true,
+		},
+		{
 			name:    "NG Parse error",
 			input:   `param1=string`,
 			want:    &param{},
@@ -136,8 +176,8 @@ func TestBindQuery(t *testing.T) {
 			if err != nil && !c.wantErr {
 				t.Fatalf("Unexpected error: wantErr=%t, err=%+v", c.wantErr, err)
 			}
-			if !reflect.DeepEqual(c.want, &got) {
-				t.Fatalf("Unexpected bind: want=%+v, got=%+v", c.want, got)
+			if diff := cmp.Diff(c.want, &got); diff != "" {
+				t.Fatalf("Unexpected bind (-want +got):\n%s", diff)
 			}
 		})
 	}

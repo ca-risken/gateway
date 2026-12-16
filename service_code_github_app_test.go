@@ -14,10 +14,79 @@ import (
 	iammocks "github.com/ca-risken/core/proto/iam/mocks"
 	"github.com/ca-risken/datasource-api/proto/code"
 	codemocks "github.com/ca-risken/datasource-api/proto/code/mocks"
+	"github.com/google/go-cmp/cmp"
 	"github.com/stretchr/testify/mock"
 )
 
 const testGitHubAppStateSecret = "12345678901234567890123456789012"
+
+func TestGitHubAppOAuthStartAuthorization(t *testing.T) {
+	tests := []struct {
+		name       string
+		input      string
+		wantStatus int
+	}{
+		{name: "authorized", input: "project_id=1074&github_setting_id=10", wantStatus: http.StatusOK},
+		{name: "unauthorized", input: "project_id=1001&github_setting_id=10", wantStatus: http.StatusForbidden},
+		{name: "mixed-case duplicate", input: "project_id=1074&project_ID=1001&github_setting_id=10", wantStatus: http.StatusForbidden},
+		{name: "repeated authorized last", input: "project_id=1001&project_id=1074&github_setting_id=10", wantStatus: http.StatusOK},
+		{name: "repeated unauthorized last", input: "project_id=1074&project_id=1001&github_setting_id=10", wantStatus: http.StatusForbidden},
+		{name: "single mixed-case key", input: "project_ID=1074&github_setting_ID=10", wantStatus: http.StatusOK},
+		{name: "invalid setting", input: "project_id=1074&github_setting_id=invalid", wantStatus: http.StatusBadRequest},
+		{name: "missing setting", input: "project_id=1074", wantStatus: http.StatusBadRequest},
+		{name: "zero setting", input: "project_id=1074&github_setting_id=0", wantStatus: http.StatusBadRequest},
+		{name: "invalid return path", input: "project_id=1074&github_setting_id=10&return_to=https%3A%2F%2Fexample.com", wantStatus: http.StatusBadRequest},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			iamClient := iammocks.NewIAMServiceClient(t)
+			iamClient.On("IsAuthorized", mock.Anything, mock.MatchedBy(func(req *iam.IsAuthorizedRequest) bool {
+				return req.ProjectId == 1074
+			})).Return(&iam.IsAuthorizedResponse{Ok: true}, nil).Maybe()
+			iamClient.On("IsAuthorized", mock.Anything, mock.MatchedBy(func(req *iam.IsAuthorizedRequest) bool {
+				return req.ProjectId == 1001
+			})).Return(&iam.IsAuthorizedResponse{Ok: false}, nil).Maybe()
+			svc := &gatewayService{
+				iamClient:            iamClient,
+				githubAppClientID:    "test-github-app-client-id",
+				githubAppRedirectURL: "https://risken.example/api/v1/code/github-app/oauth/callback",
+				githubAppStateSecret: testGitHubAppStateSecret,
+			}
+			req := httptest.NewRequest(http.MethodGet, "/api/v1/code/github-app/oauth-start?"+tt.input, nil)
+			req = req.WithContext(context.WithValue(req.Context(), userKey, &requestUser{userID: 20}))
+			rec := httptest.NewRecorder()
+			svc.authzWithProject(http.HandlerFunc(svc.githubAppOAuthStartHandler)).ServeHTTP(rec, req)
+			if diff := cmp.Diff(tt.wantStatus, rec.Code); diff != "" {
+				t.Fatalf("unexpected HTTP status (-want +got):\n%s", diff)
+			}
+			if rec.Code != http.StatusOK {
+				return
+			}
+			var response struct {
+				Data struct {
+					URL string `json:"url"`
+				} `json:"data"`
+			}
+			if err := json.NewDecoder(rec.Body).Decode(&response); err != nil {
+				t.Fatal(err)
+			}
+			oauthURL, err := url.Parse(response.Data.URL)
+			if err != nil {
+				t.Fatal(err)
+			}
+			state, err := svc.verifyGitHubAppOAuthState(oauthURL.Query().Get("state"), time.Now())
+			if err != nil {
+				t.Fatal(err)
+			}
+			if diff := cmp.Diff(uint32(1074), state.ProjectID); diff != "" {
+				t.Fatalf("OAuth state differs from authorized project (-want +got):\n%s", diff)
+			}
+			if diff := cmp.Diff(uint32(10), state.GithubSettingID); diff != "" {
+				t.Fatalf("unexpected GitHub setting (-want +got):\n%s", diff)
+			}
+		})
+	}
+}
 
 func newGitHubAppOAuthCallbackRequest(t *testing.T, svc *gatewayService, userID uint32) *http.Request {
 	t.Helper()

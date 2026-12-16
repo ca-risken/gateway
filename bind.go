@@ -9,6 +9,7 @@ import (
 	"net/http"
 	"reflect"
 	"strings"
+	"unicode"
 
 	"github.com/gorilla/schema"
 )
@@ -53,7 +54,25 @@ func bind(out interface{}, r *http.Request) error {
 
 // bindQuery binding query parameter
 func bindQuery(out interface{}, r *http.Request) error {
-	return decoder.Decode(out, r.URL.Query())
+	query := r.URL.Query()
+	seen := make(map[string]struct{}, len(query))
+	for key := range query {
+		// Match schema's EqualFold lookup, including Unicode case equivalents.
+		folded := strings.Map(func(r rune) rune {
+			for {
+				next := unicode.SimpleFold(r)
+				if next <= r {
+					return next
+				}
+				r = next
+			}
+		}, key)
+		if _, exists := seen[folded]; exists {
+			return fmt.Errorf("duplicate query parameter: %s", key)
+		}
+		seen[folded] = struct{}{}
+	}
+	return decoder.Decode(out, query)
 }
 
 // bindBodyJSON bindding body parameter binding

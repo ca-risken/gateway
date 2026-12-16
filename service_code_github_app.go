@@ -10,7 +10,6 @@ import (
 	"fmt"
 	"net/http"
 	"net/url"
-	"strconv"
 	"strings"
 	"time"
 
@@ -51,22 +50,25 @@ func (g *gatewayService) githubAppOAuthStartHandler(w http.ResponseWriter, r *ht
 		writeResponse(ctx, w, http.StatusUnauthorized, map[string]any{errorJSONKey: "Unauthenticated"})
 		return
 	}
-	projectID, err := parseRequiredUint32(r, "project_id")
+	req := struct {
+		ProjectID       uint32 `json:"project_id"`
+		GithubSettingID uint32 `json:"github_setting_id"`
+		ReturnTo        string `json:"return_to"`
+	}{}
+	if err := bind(&req, r); err != nil {
+		writeResponse(ctx, w, http.StatusBadRequest, map[string]any{errorJSONKey: err.Error()})
+		return
+	}
+	if req.ProjectID == 0 || req.GithubSettingID == 0 {
+		writeResponse(ctx, w, http.StatusBadRequest, map[string]any{errorJSONKey: "project_id and github_setting_id are required"})
+		return
+	}
+	returnTo, err := normalizeGitHubAppReturnTo(req.ReturnTo, req.ProjectID)
 	if err != nil {
 		writeResponse(ctx, w, http.StatusBadRequest, map[string]any{errorJSONKey: err.Error()})
 		return
 	}
-	githubSettingID, err := parseRequiredUint32(r, "github_setting_id")
-	if err != nil {
-		writeResponse(ctx, w, http.StatusBadRequest, map[string]any{errorJSONKey: err.Error()})
-		return
-	}
-	returnTo, err := normalizeGitHubAppReturnTo(r.URL.Query().Get("return_to"), projectID)
-	if err != nil {
-		writeResponse(ctx, w, http.StatusBadRequest, map[string]any{errorJSONKey: err.Error()})
-		return
-	}
-	state, err := g.newGitHubAppOAuthState(projectID, githubSettingID, u.userID, returnTo, time.Now())
+	state, err := g.newGitHubAppOAuthState(req.ProjectID, req.GithubSettingID, u.userID, returnTo, time.Now())
 	if err != nil {
 		appLogger.Errorf(ctx, "Failed to create github app oauth state: err=%+v", err)
 		writeResponse(ctx, w, http.StatusServiceUnavailable, map[string]any{errorJSONKey: "GitHub App OAuth is not configured"})
@@ -148,18 +150,6 @@ func isValidGitHubAppSlug(slug string) bool {
 		return false
 	}
 	return true
-}
-
-func parseRequiredUint32(r *http.Request, name string) (uint32, error) {
-	value := r.URL.Query().Get(name)
-	if value == "" {
-		return 0, fmt.Errorf("required %s", name)
-	}
-	parsed, err := strconv.ParseUint(value, 10, 32)
-	if err != nil || parsed == 0 {
-		return 0, fmt.Errorf("invalid %s", name)
-	}
-	return uint32(parsed), nil
 }
 
 func normalizeGitHubAppReturnTo(returnTo string, projectID uint32) (string, error) {
