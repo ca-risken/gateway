@@ -29,8 +29,8 @@ github.com/ca-risken/common/pkg/profiler v0.0.0-20220601065422-5b97bd6efc9b h1:S
 github.com/ca-risken/common/pkg/profiler v0.0.0-20220601065422-5b97bd6efc9b/go.mod h1:xldq3VZ7qomkI5vfpw8Y9qCVEFl8BrSvDr+sxbz32H4=
 github.com/ca-risken/common/pkg/tracer v0.0.0-20230727031236-b35703d5c59d h1:d+QWOmwmL2YjVWmTlbabmhdCSTnDuiJWxSf8siQbSrM=
 github.com/ca-risken/common/pkg/tracer v0.0.0-20230727031236-b35703d5c59d/go.mod h1:c6ENRTqNN5hOCB85fZHvEjMhDWt87dpN20Wz6j91InU=
-github.com/ca-risken/core v0.16.1-0.20261210071417-a302e9190a14 h1:PZcOuveuT0NwiBn1q3pQrXvpf5A5JnCBIFjZFBsbRxQ=
-github.com/ca-risken/core v0.16.1-0.20261210071417-a302e9190a14/go.mod h1:b0OtRA4doputxdeL7wkaIcykT/dIHiss5DonUpOI1Cg=
+github.com/ca-risken/core v0.16.1-0.20261221034918-a8bfef2fe5c9 h1:quR0bBLC5rrIA/GvD99as76/rG9gvI3mzUF9TOtvsOM=
+github.com/ca-risken/core v0.16.1-0.20261221034918-a8bfef2fe5c9/go.mod h1:z9FnwF6MMehj0yAr+Yw87c9pblFhu7gm9Cn0xaUuIHQ=
 github.com/ca-risken/datasource-api v0.16.1-0.20261122013058-3e9fe96effb6 h1:z6LpqZkdkdRedpRwGbQMTGpKAQOaWuPEduCNH9SbRt8=
 github.com/ca-risken/datasource-api v0.16.1-0.20261122013058-3e9fe96effb6/go.mod h1:DOKidPUKrARO/8HpoHFvbqONLG4mjnkuFmcPUxmn4nU=
 github.com/census-instrumentation/opencensus-proto v0.2.1/go.mod h1:f6KPmirojxKA12rnyqOA5BBL4O983OfeGPqjHWSTneU=
