@@ -82,3 +82,42 @@ func TestFindingAssetResponseJSON(t *testing.T) {
 		})
 	}
 }
+
+func TestAssessmentSortQueryValidation(t *testing.T) {
+	cases := []struct {
+		name      string
+		org       bool
+		direction string
+	}{
+		{"project descending", false, "desc"}, {"organization descending", true, "desc"},
+		{"project ascending", false, "asc"}, {"organization ascending", true, "asc"},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			r := httptest.NewRequest("GET", "/?project_id=1001&organization_id=1009&asset_view=true&sort=risk_information&direction="+tc.direction, nil)
+			if tc.org {
+				req := &finding.ListFindingForOrgRequest{}
+				if err := bindQuery(req, r); err != nil {
+					t.Fatal(err)
+				}
+				if err := req.Validate(); err != nil {
+					t.Fatal(err)
+				}
+				if req.Sort != "risk_information" || req.Direction != tc.direction {
+					t.Fatal("sort parameters lost")
+				}
+			} else {
+				req := &finding.ListFindingRequest{}
+				if err := bindQuery(req, r); err != nil {
+					t.Fatal(err)
+				}
+				if err := req.Validate(); err != nil {
+					t.Fatal(err)
+				}
+				if req.Sort != "risk_information" || req.Direction != tc.direction {
+					t.Fatal("sort parameters lost")
+				}
+			}
+		})
+	}
+}
