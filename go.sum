@@ -39,6 +39,8 @@ github.com/ca-risken/core v0.16.1-0.20261210071417-a302e9190a14 h1:PZcOuveuT0Nwi
 github.com/ca-risken/core v0.16.1-0.20261210071417-a302e9190a14/go.mod h1:b0OtRA4doputxdeL7wkaIcykT/dIHiss5DonUpOI1Cg=
 github.com/ca-risken/core v0.16.1-0.20261222052701-1e5678972c82 h1:/MdgvYmgRLDSITmzLcpV1Hzbo81ReZMe9eA3L9guV2A=
 github.com/ca-risken/core v0.16.1-0.20261222052701-1e5678972c82/go.mod h1:z9FnwF6MMehj0yAr+Yw87c9pblFhu7gm9Cn0xaUuIHQ=
+github.com/ca-risken/core v0.16.1-0.20261224062529-699c0533b9ec h1:hD9ZQuVfosjU7zaEoV9+aJ2EvMNoyG0DT+qhzkfBapw=
+github.com/ca-risken/core v0.16.1-0.20261224062529-699c0533b9ec/go.mod h1:z9FnwF6MMehj0yAr+Yw87c9pblFhu7gm9Cn0xaUuIHQ=
 github.com/ca-risken/datasource-api v0.16.1-0.20261122013058-3e9fe96effb6 h1:z6LpqZkdkdRedpRwGbQMTGpKAQOaWuPEduCNH9SbRt8=
 github.com/ca-risken/datasource-api v0.16.1-0.20261122013058-3e9fe96effb6/go.mod h1:DOKidPUKrARO/8HpoHFvbqONLG4mjnkuFmcPUxmn4nU=
 github.com/cenkalti/backoff/v4 v4.2.0 h1:HN5dHm3WBOgndBH6E8V0q2jIYIR3s9yglV8k/+MN3u4=
