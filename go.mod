@@ -6,7 +6,7 @@ require (
 	github.com/ca-risken/common/pkg/logging v0.0.0-20220601065422-5b97bd6efc9b
 	github.com/ca-risken/common/pkg/profiler v0.0.0-20220601065422-5b97bd6efc9b
 	github.com/ca-risken/common/pkg/tracer v0.0.0-20230727031236-b35703d5c59d
-	github.com/ca-risken/core v0.16.1-0.20261224062529-699c0533b9ec
+	github.com/ca-risken/core v0.16.1-0.20261224064014-3671aba5055e
 	github.com/ca-risken/datasource-api v0.16.1-0.20261122013058-3e9fe96effb6
 	github.com/gassara-kys/envconfig v1.4.4
 	github.com/go-chi/chi/v5 v5.4.0
