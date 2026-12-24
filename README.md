@@ -46,6 +46,10 @@ Deploy the pre-built containers to the Kubernetes environment on your local mach
 | ------- | ----------------------------------- | ---------------------------------------------- | ---------------------------------------- |
 | gateway | spec.template.spec.containers.image | `public.ecr.aws/risken/gateway/gateway:latest` | `gateway/gateway:latest`                 |
 
+In access logs, `remote_addr` identifies the direct network peer, which may be a reverse proxy.
+`xff` is the forwarded header as received, not a verified client address.
+For the original client address behind a proxy, use access logs from the trusted ingress.
+
 ## Implements services
 
 After change proto files in other repository, you must apply it to this repository. And you can do most of these easily.

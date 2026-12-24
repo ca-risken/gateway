@@ -9,7 +9,7 @@ require (
 	github.com/ca-risken/core v0.16.1-0.20261222052701-1e5678972c82
 	github.com/ca-risken/datasource-api v0.16.1-0.20261122013058-3e9fe96effb6
 	github.com/gassara-kys/envconfig v1.4.4
-	github.com/go-chi/chi/v5 v5.0.7
+	github.com/go-chi/chi/v5 v5.4.0
 	github.com/golang-jwt/jwt/v4 v4.5.2
 	github.com/google/go-cmp v0.7.0
 	github.com/gorilla/schema v1.2.0
